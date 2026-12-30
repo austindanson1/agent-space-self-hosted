@@ -1,0 +1,11 @@
+{
+  "name": "agent-space-local",
+  "plugins": [
+    {
+      "name": "agent-space",
+      "source": { "source": "local", "path": "./plugins/agent-space" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

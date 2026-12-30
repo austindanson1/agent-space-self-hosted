@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024" fill="none">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2=".65" y2="1"><stop stop-color="#243347"/><stop offset=".32" stop-color="#0d131f"/><stop offset="1" stop-color="#020409"/></linearGradient>
+    <linearGradient id="rim" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#86a4c2"/><stop offset=".45" stop-color="#243147"/><stop offset=".89" stop-color="#1d3144"/><stop offset="1" stop-color="#5585ad"/></linearGradient>
+    <linearGradient id="beam" x1="12" y1="89" x2="116" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#558bd8"/><stop offset=".22" stop-color="#b6edff"/><stop offset=".43" stop-color="#477ecc"/><stop offset=".72" stop-color="#a9e7ff"/><stop offset="1" stop-color="#4172a8"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#d8fbff"/><stop offset=".14" stop-color="#91daff" stop-opacity=".83"/><stop offset=".38" stop-color="#4da7fc" stop-opacity=".44"/><stop offset="1" stop-color="#1561bb" stop-opacity="0"/></radialGradient>
+    <path id="glint" d="M0-1C.099-.233 .204-.121 .93 0 .204 .121 .099 .233 0 1-.099 .233-.204 .121-.93 0-.204-.121-.099-.233 0-1Z"/>
+  </defs>
+  <rect x="7" y="7" width="114" height="114" rx="28" fill="url(#shell)" stroke="url(#rim)" stroke-width="1.3"/>
+  <circle cx="44" cy="76" r="40" fill="url(#light)"/><circle cx="84" cy="52" r="37" fill="url(#light)"/>
+  <path d="M37 73C29 55 34 37 50 36 71 35 100 73 91 88 80 107 45 79 31 53" stroke="#5386c4" stroke-width=".9" opacity=".38"/>
+  <path d="M43 76C10 68 33 29 54 46 71 60 68 82 88 83 106 84 115 52 84 52" stroke="url(#beam)" stroke-width="4.3" stroke-linecap="round"/>
+  <path d="M43 76C7 73 33 21 58 44 73 58 70 83 91 87 116 90 118 48 84 52" stroke="#77bffc" stroke-width="1.1" opacity=".72"/>
+  <g fill="#ecfcff">
+    <use href="#glint" transform="translate(44 76) scale(23 25)"/>
+    <use href="#glint" transform="translate(84 52) scale(23 25)"/>
+    <use href="#glint" transform="translate(99 33) scale(5 6)"/>
+    <use href="#glint" transform="translate(26 91) scale(4 5)"/>
+  </g>
+</svg>
