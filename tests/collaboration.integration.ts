@@ -143,7 +143,13 @@ test(
     };
     const [result] = (await call('friends_answer', answer)).requests;
     assert.equal(result.task, task);
-    assert.equal(result.progress[0].state, 'complete');
+    assert.equal(
+      result.progress[0].state,
+      'complete',
+      /[\\/]\./.test(project)
+        ? 'Project discovery skips hidden folders. Set TMPDIR to a visible directory for this test.'
+        : undefined,
+    );
     assert.equal(result.progress[0].reply, 'Checks passed for 0.5, 1, 0, 0.');
     assert(Number.isFinite(result.progress[0].receipt.codexStartedMs));
     const read = await call('friends_read', { lane, task, waitSeconds: 0 });

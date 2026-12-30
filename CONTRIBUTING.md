@@ -6,6 +6,8 @@ Please open a small pull request with a reproducible test. Use fictional project
 
 Use Node.js 24.10+ and npm. Run `npm ci --ignore-scripts`, then `npm run check`. Rebuild with `npm run build` before starting the CLI or loading a local marketplace. Run `npm run demo` to exercise the interface without a Codex login or public relay. The generated plugin bridge, notices, databases and packages are intentionally ignored.
 
+Tests create sample projects inside the system temporary directory. If you override `TMPDIR`, use a writable directory outside hidden folders and the source checkout. Project discovery intentionally skips hidden paths.
+
 Format TypeScript, TSX, CSS and scripts with the pinned Prettier. Use `xcrun swift-format format --in-place macos/*.swift tests/ApprovalNotificationTests.swift` on the native shell. Run `npm run mac` on macOS for changes to packaging, menus or the bridge. Run `npm run test:notifications` for changes to approval handling. Use a separate profile for tests. Do not change a developer’s main account or activate tools without their approval.
 
 Run `npm run test:background` for changes to login, wake or the menu bar. On a signed-in Mac, set `AGENT_SPACE_LOGIN_BUILD` to the absolute path of the local app from `npm run mac` to include the Launch Services test. It uses a disposable copy, a temporary profile in Application Support and a loopback relay. It never registers a login item or contacts Codex.

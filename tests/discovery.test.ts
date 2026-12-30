@@ -8,6 +8,26 @@ import { routeReply, withoutStatusFooter } from '../src/reply-route.ts';
 import { speaker } from '../ui/reply-text.ts';
 
 const people = { ownerName: 'Maya Lee', sender: 'Eli' };
+test('a named repository under a hidden ancestor stays out of automatic suggestions', async (t) => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'spaces-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const trust = { trust_level: 'trusted' };
+  const input = { project: '', task: 'Run the checks.', clarification: 'The repo is example/aurora-kit.' };
+  const roots = ['visible', '.private'].map((folder) => {
+    const code = join(dir, folder, 'code');
+    const repo = join(code, 'aurora-kit');
+    mkdirSync(repo, { recursive: true });
+    writeFileSync(join(repo, 'README.md'), 'Download indicator');
+    return { code, repo };
+  });
+  const [visible, hidden] = roots;
+  for (const mode of ['ranked', 'exact'] as const) {
+    assert.deepEqual(await findProjects({ [visible.code]: trust }, input, mode), [visible.repo]);
+    assert.deepEqual(await findProjects({ [hidden.code]: trust }, input, mode), []);
+    assert.deepEqual(await findProjects({ [hidden.repo]: trust }, input, mode), []);
+  }
+});
+
 test('a demo request locates the project by a partial name, ignoring the owner’s name and stale titles', async (t) => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'spaces-')));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

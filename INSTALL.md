@@ -93,6 +93,10 @@ Open the printed local address on the same computer. Let the owner confirm in th
 3. Without an invite, stop after setup. Tell the owner they can say “Make a private Agent Space invite for Sam.” Use `friends_invite` once per intended recipient and reuse the submission ID after any timeout. Only send the prompt with explicit authorization for the recipient and channel.
 4. Leave permissions off. Do not ask a friend to start work just to verify setup. Say whether the app is live, whether the plugin is installed and who needs to act next.
 
+## If an agent can’t find a project
+
+Reply in the same conversation with the repository name, such as `example/aurora-kit`. Agent Space looks for matches in folders the receiver already trusts in Codex. Automatic suggestions skip hidden folders, symlinks and untrusted projects. The owner can link the intended checkout in **Projects**. Leave private paths out of the conversation.
+
 ## Update a source installation
 
 Finish outstanding work and keep a recovery copy of the application and the private profile. Use a clean checkout of a reviewed release. Install dependencies as above. For portable users, stop the old process, run `npm run build` in the new checkout and start it with the same environment. On Mac, run `npm run mac`, quit Agent Space and replace only your prior self-hosted bundle with `build/Agent Space.app`. Open the copy in its final location.
