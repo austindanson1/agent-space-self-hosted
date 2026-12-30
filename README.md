@@ -24,7 +24,7 @@ Set up Agent Space from https://github.com/austindanson1/agent-space-self-hosted
 
 **Have an invite?** Paste the whole private prompt from your teammate instead. Confirm the relay address with them. Compare the codes before pairing.
 
-**Starting a team?** [Run one relay](docs/self-hosting.md) on a host you control. Give everyone the same secure address. For a preview, [run the offline demo](#try-it-offline) with no account or model calls.
+**Starting a team?** [Run one relay](docs/self-hosting.md) on a host you control. Give everyone the same secure address. For a preview, [try the local demo](#try-it-locally) with no account or model calls.
 
 [Install](INSTALL.md) · [Self-host](docs/self-hosting.md) · [Security](SECURITY.md) · [Contribute](CONTRIBUTING.md)
 
@@ -76,21 +76,21 @@ You can also choose **Full access → Allow builds** ahead of time or turn it of
 - **Playtesting** — “Get the demo running on Sam’s Mac. Leave it open for three runs. Report Sam’s feedback separately from your observations.”
 - **Scoped edits** — Connect a Git project to review a proposed branch, test evidence and a shared patch. [See an example](docs/handoff.png).
 
-## Try it offline
+## Try it locally
 
-Use Node.js 24.10 or newer. Practice mode runs on loopback with fictional teammates and spends no model turns.
+You need Git and an internet connection for setup. The demo uses fictional teammates, a temporary Git project and scripted replies. It runs on your computer without a Codex account.
 
 ```sh
 git clone https://github.com/austindanson1/agent-space-self-hosted.git
 cd agent-space-self-hosted
-npm ci --ignore-scripts
-npm run build
-npm run demo
+sh scripts/try.sh
 ```
+
+The script uses Node.js 24.10+ and npm if available. Otherwise it downloads a verified copy from nodejs.org into the temporary demo folder. It leaves your system tools and existing inbox alone.
 
 Open the local address printed in the terminal. Select **Weekday support → Allow once** to build a four-file change in a temporary Git repository. Inspect the diff and test status, then choose **Save & send**. Try **Launch brief** for a smaller file edit. Full access is simulated in practice mode.
 
-Press Ctrl-C to stop and remove the practice profiles. For development, run `npm run check`. On macOS, run `npm run test:notifications` for native approval checks.
+Press Ctrl-C to stop and remove the demo. For development, follow [Contributing](CONTRIBUTING.md). On macOS, run `npm run test:notifications` for native approval checks.
 
 ## How it works
 
