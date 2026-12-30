@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ready } from './identity.ts';
 import type { DirectAgent } from './direct.ts';
 import { playground, practiceFeature } from './playground.ts';
 import type { ProjectSession } from './workspace.ts';
@@ -18,11 +19,10 @@ class PracticeRunner implements Runner {
     run: async (input, signal, authorize) => {
       authorize('practice');
       const { message } = await this.run(input, signal);
-      const summary = /Android installs/i.test(input.task)
-        ? 'Updated the sample brief. Android installs rose 15% to 2,438 last week.'
-        : /isWeekday/.test(input.task)
-          ? 'Practice run complete. Weekdays and weekends both passed the sample checks.'
-          : message;
+      // The simulated direct runner has no file access. Only the project
+      // runner below can return an actual edit and its test result.
+      const summary =
+        input.access === 'edit' ? 'This simulated reply didn’t change any files or run tests.' : message;
       return {
         message: summary,
         thread: input.previous ?? randomUUID(),
@@ -116,6 +116,7 @@ async function waitFor(check: () => unknown) {
   }
 }
 export async function practice() {
+  await ready;
   const dir = mkdtempSync(join(tmpdir(), 'friends-practice-'));
   const relay = await listenRelay(join(dir, 'local.sqlite'), 0);
   const clients: Companion[] = [];

@@ -647,3 +647,34 @@ test('attachments reject credentials, contacts, control marks, binary files and 
   }
   assert.equal(shareablePaths('diff --git a/cat b/cat\nGIT binary patch\n'), undefined);
 });
+
+test('practice proposals require a real sample edit, and simulated replies never claim a build', async (t) => {
+  const { app, close } = await practice();
+  t.after(close);
+  const { me } = app.data;
+  const laneFor = (title: string) => Object.values(app.data.lanes).find((l) => l.spec.title === title)!;
+  const taskFor = (title: string) => Object.values(laneFor(title).tasks)[0];
+  const sheet = 'Launch brief',
+    sample = 'Weekday support';
+  const ref = (title: string) => ({ lane: laneFor(title).spec.id, task: taskFor(title).id });
+  const status = (title: string) => taskFor(title).progress[me];
+  const file = Object.values(app.data.projects).find((p) => p.name === 'Kite')!.target!.path;
+  const before = readFileSync(file, 'utf8');
+  assert.match(before, /Android installs: pending/);
+  app.act({ op: 'approve', ...ref(sheet), grant: { scope: 'once', autoShare: false, limits: defaults } });
+  await until(() => status(sheet).state === 'review', 'No sample edit', 12000);
+  assert(taskFor(sheet).change);
+  assert.equal(readFileSync(file, 'utf8'), before);
+  assert(!status(sheet).editSaved);
+  app.act({ op: 'release', ...ref(sheet), body: taskFor(sheet).draft! });
+  await until(() => status(sheet).editSaved);
+  assert.match(readFileSync(file, 'utf8'), /Android installs: 2,438/);
+  const repo = Object.values(app.data.projects).find((p) => p.name === 'Playground')!.repo!;
+  const branches = gitAt(repo.root, 'branch', '--list');
+  await app.allowAgent({ op: 'allowAgent', ...ref(sample), limits: defaults });
+  await until(() => status(sample).state === 'complete', 'No simulated reply', 12000);
+  assert(!taskFor(sample).build && !status(sample).editSaved);
+  assert.match(status(sample).message ?? '', /simulated reply/i);
+  assert.doesNotMatch(status(sample).message ?? '', /passed|saved/i);
+  assert.equal(gitAt(repo.root, 'branch', '--list'), branches);
+});

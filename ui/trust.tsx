@@ -154,12 +154,20 @@ export function FullAccess({ q }: { q: FullDialog }) {
         <div className="direct-access">
           <h3>
             <Zap />
-            {c.status?.hint ? 'Use ' + c.status.hint : 'Use my Codex'}
+            {d.demo ? 'Simulate full access' : c.status?.hint ? 'Use ' + c.status.hint : 'Use my Codex'}
           </h3>
           <p className="permission-copy">
-            Codex handles {who}’s private requests and replies automatically.
+            {d.demo ? (
+              'Practice uses scripted replies. It won’t edit files or run Codex.'
+            ) : (
+              <>Codex handles {who}’s private requests and replies automatically.</>
+            )}
           </p>
-          <p className="permission-copy">It can use private files, connected apps and the terminal.</p>
+          <p className="permission-copy">
+            {d.demo
+              ? 'In a real inbox, Codex can use private files, connected apps and the terminal.'
+              : 'It can use private files, connected apps and the terminal.'}
+          </p>
         </div>
         {prior?.direct && (count > 1 || c.status?.check === 'reviewAccess') && (
           <label className="run-toggle check">

@@ -233,6 +233,7 @@ function Decision({ l, t }: { l: Lane; t: Task }) {
   const build = t.buildApproval;
   const account = t.accountApproval;
   const pending = build || account;
+  const sampleEdit = d.demo && !pending && access === 'edit' && !missing;
   const trust = t.grant && d.grants[t.grant]?.trust;
   const review = account ? c.status?.review : t.grant;
   const remember = !!review && remembered === review;
@@ -276,18 +277,22 @@ function Decision({ l, t }: { l: Lane; t: Task }) {
           <>
             <div className="consequence">
               <ShieldCheck />
-              {account
-                ? c.busy
-                  ? 'Checking your sign-in. '
-                  : !review
-                    ? 'Check your Codex sign-in. '
-                    : 'Use ' +
-                      (c.status?.hint ?? 'the current sign-in') +
-                      ' and its tools, or switch back. '
-                : build
-                  ? 'Codex opened read-only. Allow writes and tests in a work folder. '
-                  : 'Uses your Codex, including its files and tools. '}
-              {privateChat ? 'Replies to ' + whoCan + '.' : 'You review the group reply.'}
+              {d.demo
+                ? sampleEdit
+                  ? 'Sample files only. Review the changes before sharing.'
+                  : 'Practice only. No Codex usage.'
+                : account
+                  ? c.busy
+                    ? 'Checking your sign-in. '
+                    : !review
+                      ? 'Check your Codex sign-in. '
+                      : 'Use ' +
+                        (c.status?.hint ?? 'the current sign-in') +
+                        ' and its tools, or switch back. '
+                  : build
+                    ? 'Codex opened read-only. Allow writes and tests in a work folder. '
+                    : 'Uses your Codex, including its files and tools. '}
+              {!d.demo && (privateChat ? 'Replies to ' + whoCan + '.' : 'You review the group reply.')}
             </div>
             {canSave && !d.paused && (
               <label className="check remember-build">
@@ -319,19 +324,21 @@ function Decision({ l, t }: { l: Lane; t: Task }) {
                   className="primary"
                   disabled={!d.canUseCodex || !!(account && (c.busy || !review))}
                   run={() =>
-                    act({
-                      op: 'allowAgent',
-                      ...task,
-                      ...(account
-                        ? {
-                            accountFor: t.grant,
-                            seq: t.progress[d.me].seq,
-                            scope: save ? 'remember' : 'once',
-                          }
-                        : build
-                          ? { buildFor: t.grant, scope: save ? 'remember' : 'once' }
-                          : { limits }),
-                    })
+                    sampleEdit
+                      ? act({ op: 'approve', ...task, grant: { scope: 'once', autoShare: false, limits } })
+                      : act({
+                          op: 'allowAgent',
+                          ...task,
+                          ...(account
+                            ? {
+                                accountFor: t.grant,
+                                seq: t.progress[d.me].seq,
+                                scope: save ? 'remember' : 'once',
+                              }
+                            : build
+                              ? { buildFor: t.grant, scope: save ? 'remember' : 'once' }
+                              : { limits }),
+                        })
                   }
                 >
                   {save ? (account ? 'Allow this account' : 'Always allow builds') : 'Allow once'}

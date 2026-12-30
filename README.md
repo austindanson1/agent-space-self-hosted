@@ -88,7 +88,9 @@ npm run build
 npm run demo
 ```
 
-Open the local address printed in the terminal. Press Ctrl-C to stop. For development, run `npm run check`. On macOS, run `npm run test:notifications` for native approval checks.
+Open the local address printed in the terminal. Select **Weekday support → Allow once** to build a four-file change in a temporary Git repository. Inspect the diff and test status, then choose **Save & send**. Try **Launch brief** for a smaller file edit. Full access is simulated in practice mode.
+
+Press Ctrl-C to stop and remove the practice profiles. For development, run `npm run check`. On macOS, run `npm run test:notifications` for native approval checks.
 
 ## How it works
 

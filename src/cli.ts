@@ -71,9 +71,11 @@ function serve(close: Shutdown, native = false, approvals?: NativeApprovals, app
       process.exitCode = 1;
     }
   }
-  process.once('SIGINT', stop);
-  process.once('SIGTERM', stop);
-  process.once('SIGHUP', stop);
+  // npm and the terminal may both forward the same interrupt. Keep the
+  // idempotent stop handler installed until the listeners and files close.
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+  process.on('SIGHUP', stop);
   if (native) {
     const commands = createInterface({ input: process.stdin });
     commands.once('close', stop);
