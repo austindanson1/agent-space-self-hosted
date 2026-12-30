@@ -3,7 +3,9 @@ import { ready } from './identity.ts';
 import type { DirectAgent } from './direct.ts';
 import { playground, practiceFeature } from './playground.ts';
 import type { ProjectSession } from './workspace.ts';
-import { realpathSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { realpathSync, mkdtempSync, rmSync, writeFileSync, statSync } from 'node:fs';
+import { readFile, checkEditPath } from './files.ts';
+import { audit } from './store.ts';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -174,17 +176,31 @@ export async function practice() {
       owner.act({ op: 'pair', id, accept: true });
       await waitFor(() => friend.data.contacts[owner.data.me]);
     }
-    const source = join(dir, 'Play totals.csv'),
-      target = join(dir, 'Launch brief.md');
-    writeFileSync(
-      source,
+    // TMPDIR can live under a hidden directory. Register only documents we
+    // create exclusively in this session, never a path supplied by a client.
+    const root = realpathSync(dir);
+    const parent = statSync(root, { bigint: true });
+    function sample(label: 'Play totals.csv' | 'Launch brief.md', text: string) {
+      const path = join(root, label);
+      writeFileSync(path, text, { flag: 'wx', mode: 0o600 });
+      const file = { path, label, parentDev: String(parent.dev), parentIno: String(parent.ino) };
+      if (readFile(file) !== text) throw Error('Could not verify the practice document.');
+      return file;
+    }
+    const source = sample(
+      'Play totals.csv',
       'Kite weekly Play export,UTC,Android installs\nDec 7–13,UTC,2120\nDec 14–20,UTC,2438\n',
     );
-    writeFileSync(
-      target,
+    const target = sample(
+      'Launch brief.md',
       '# Kite · Launch brief\n\n## Week of December 14\nAndroid installs: pending\n\n## Next steps\nFinalize the new welcome flow.\n',
     );
-    owner.act({ op: 'project', name: 'Kite', source, target });
+    checkEditPath(target.path);
+    owner.store.write((s) => {
+      const id = randomUUID();
+      s.projects[id] = { id, version: randomUUID(), name: 'Kite', source, target };
+      audit(s, s.me, 'Project connected', id, 'Kite');
+    });
     function age(lane: string, mins: number, read = true) {
       owner.store.write((s) => {
         const l = s.lanes[lane];

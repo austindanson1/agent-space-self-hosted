@@ -63,3 +63,35 @@ exit 6`,
   assert.deepEqual(readdirSync(join(root, 'home')), []);
   assert.deepEqual(readdirSync(join(root, 'tmp')), []);
 });
+
+test('practice can create its own samples in a hidden temp folder without admitting private files', async (t) => {
+  const { practice } = await import('../src/practice.ts');
+  const { bindFile, readFile } = await import('../src/files.ts');
+  const root = mkdtempSync(join(tmpdir(), '.private-preview-'));
+  const before = process.env.TMPDIR;
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  try {
+    process.env.TMPDIR = root;
+    const { app, close } = await practice();
+    try {
+      const projects = Object.values(app.data.projects);
+      const kite = projects.find((p) => p.name === 'Kite')!;
+      assert.match(readFile(kite.target!), /Android installs: pending/);
+      assert.match(readFile(kite.source!), /weekly Play export/);
+      assert(projects.some((p) => p.name === 'Playground' && p.repo));
+      assert.throws(() => bindFile(kite.source!.path), /hidden or sensitive/);
+      const other = join(root, 'notes.md');
+      writeFileSync(other, 'Existing notes');
+      assert.throws(
+        () => app.act({ op: 'project', name: 'Private', target: other }),
+        /hidden or sensitive/,
+      );
+    } finally {
+      await close();
+    }
+    assert.deepEqual(readdirSync(root), ['notes.md']);
+  } finally {
+    if (before === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = before;
+  }
+});
